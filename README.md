@@ -1,3 +1,3 @@
 # Verbtheater
-V6.9 Mit Präpositionen
+V7.0 Mit Präpositionen u. Vertheater Soundstart gefixed
 

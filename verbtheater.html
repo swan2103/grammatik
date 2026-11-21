@@ -1040,11 +1040,10 @@ async function beginRecording(){
 }
 
 micBtn.addEventListener('click', async ()=>{
-  // Mikrofon-Klick beendet eine laufende Aufnahme (klassisches Verhalten) -
-  // zusaetzlich kann die Aufnahme auch ueber den gelben Lautsprecher
-  // beendet werden (der spielt dann sofort ab).
+  // Erneutes Anklicken des Mikrofons beendet die Aufnahme UND startet
+  // sofort die Wiedergabe (wie der gelbe Lautsprecher).
   if(isRecording){
-    pendingAutoPlay = false;
+    pendingAutoPlay = true;
     stopRecording();
     return;
   }
