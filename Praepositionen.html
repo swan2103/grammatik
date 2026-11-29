@@ -272,12 +272,23 @@ document.addEventListener('gesturestart', (e)=>{ e.preventDefault(); }, {passive
 // ===================== Audio =====================
 let audioCtx = null;
 function getAudioCtx(){
-  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
   return audioCtx;
 }
 let cachedMicStream = null;
 async function getMicStream(){
-  if(cachedMicStream) return cachedMicStream;
+  if(cachedMicStream){
+    const tracks = cachedMicStream.getAudioTracks();
+    if(tracks.length && tracks[0].readyState==='live'){
+      return cachedMicStream;
+    }
+    cachedMicStream = null; // Stream ist tot (z.B. iOS Audio-Session-Wechsel) - neu anfordern
+  }
   cachedMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
   return cachedMicStream;
 }
@@ -297,16 +308,31 @@ function speak(text, opts={}){
   }catch(e){}
 }
 let lastAudioBuffer = null;
+let lastDecodeInfo = '';
 async function decodeRecording(blob){
-  const ctx = getAudioCtx();
-  const arr = await blob.arrayBuffer();
+  let url = null;
   try{
+    if(!blob || blob.size===0) throw new Error('leere Aufnahme');
+    url = URL.createObjectURL(blob);
+    const resp = await fetch(url);
+    const arr = await resp.arrayBuffer();
+    const ctx = getAudioCtx();
     lastAudioBuffer = await ctx.decodeAudioData(arr);
-  }catch(e){ lastAudioBuffer = null; }
+    lastDecodeInfo = '';
+    return true;
+  }catch(e){
+    lastAudioBuffer = null;
+    lastDecodeInfo = (blob ? (blob.type||'?')+', '+blob.size+' Bytes' : 'kein Blob')
+      + ', ' + ((e && (e.name||'')) + ' ' + (e && (e.message||''))).trim()
+      + ', Audio-Kontext: ' + (audioCtx ? audioCtx.state : 'keiner');
+    return false;
+  }finally{
+    if(url) { try{ URL.revokeObjectURL(url); }catch(_e){} }
+  }
 }
 function playRecording(){
   if(!lastAudioBuffer){
-    alert('Wiedergabe nicht möglich: Die Aufnahme konnte nicht gelesen werden.');
+    alert('Wiedergabe nicht möglich: Die Aufnahme konnte nicht gelesen werden.' + (lastDecodeInfo ? '\n\n(Technische Info: '+lastDecodeInfo+')' : ''));
     return;
   }
   const ctx = getAudioCtx();
@@ -345,7 +371,9 @@ async function beginRecording(){
       playbackBtn.classList.add('ready');
       if(_stopResolve){ _stopResolve(); _stopResolve=null; }
     };
-    mediaRecorder.start();
+    // kurze Zeitscheiben: Aufnahme kommt in mehreren Stuecken an (verhindert
+    // abgeschnittene/undekodierbare Ein-Stueck-Aufnahmen, v.a. auf iOS)
+    mediaRecorder.start(100);
     isRecording = true;
     micBtn.classList.add('recording');
   }catch(e){
