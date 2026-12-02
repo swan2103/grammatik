@@ -281,17 +281,37 @@ function getAudioCtx(){
   return audioCtx;
 }
 let cachedMicStream = null;
+let lastTrackInfo = '';
+// Wartet, bis eine (von iOS/Safari) stummgeschaltete Mikrofon-Spur wieder
+// "unmuted" ist - maximal ms Millisekunden.
+function waitUnmuted(track, ms){
+  return new Promise(resolve=>{
+    if(!track.muted){ resolve(true); return; }
+    let done = false;
+    const finish = (v)=>{ if(done) return; done = true; clearTimeout(tm); try{ track.removeEventListener('unmute', onU); }catch(e){} resolve(v); };
+    const onU = ()=>finish(true);
+    track.addEventListener('unmute', onU);
+    const tm = setTimeout(()=>finish(!track.muted), ms);
+  });
+}
 async function getMicStream(){
   if(cachedMicStream){
-    const tracks = cachedMicStream.getAudioTracks();
-    if(tracks.length && tracks[0].readyState==='live'){
-      return cachedMicStream;
+    const t = cachedMicStream.getAudioTracks()[0];
+    if(t && t.readyState==='live'){
+      if(!t.muted) return cachedMicStream;
+      // stummgeschaltet (z.B. waehrend einer Sprachausgabe): kurz auf Wiedereinschalten warten
+      if(await waitUnmuted(t, 1200)) return cachedMicStream;
     }
-    cachedMicStream = null; // Stream ist tot (z.B. iOS Audio-Session-Wechsel) - neu anfordern
+    // Spur beendet oder dauerhaft stumm: alte Verbindung freigeben und neu anfordern
+    try{ cachedMicStream.getTracks().forEach(x=>x.stop()); }catch(e){}
+    cachedMicStream = null;
   }
   cachedMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
+  const t2 = cachedMicStream.getAudioTracks()[0];
+  if(t2 && t2.muted) await waitUnmuted(t2, 800);
   return cachedMicStream;
 }
+// (Ende Mikrofon-Verbindung)
 // Aussprache-Korrektur: "5. August" soll als Ordnungszahl gesprochen werden.
 function ttsText(t){
   return t.replace(/ab dem 5\. August/g,'ab dem fünften August')
@@ -309,6 +329,14 @@ function speak(text, opts={}){
 }
 let lastAudioBuffer = null;
 let lastDecodeInfo = '';
+function playbackErrorMessage(){
+  const info = lastDecodeInfo + (lastTrackInfo ? ', Spur: '+lastTrackInfo : '');
+  const empty = /(^|[^0-9])0 Bytes/.test(info);
+  return (empty
+    ? 'Es wurde nichts aufgenommen. Ist das Mikrofon in Safari stummgeschaltet? Dann oben in der Adressleiste auf das durchgestrichene Mikrofon-Symbol tippen und noch einmal aufnehmen.'
+    : 'Wiedergabe nicht möglich: Die Aufnahme konnte nicht gelesen werden.')
+    + (info.trim() ? '\n\n(Technische Info: '+info+')' : '');
+}
 async function decodeRecording(blob){
   let url = null;
   try{
@@ -332,7 +360,7 @@ async function decodeRecording(blob){
 }
 function playRecording(){
   if(!lastAudioBuffer){
-    alert('Wiedergabe nicht möglich: Die Aufnahme konnte nicht gelesen werden.' + (lastDecodeInfo ? '\n\n(Technische Info: '+lastDecodeInfo+')' : ''));
+    alert(playbackErrorMessage());
     return;
   }
   const ctx = getAudioCtx();
@@ -359,7 +387,18 @@ async function beginRecording(){
     return;
   }
   try{
+    // Laeuft noch eine Sprachausgabe, wird sie gestoppt: iOS schaltet sonst
+    // das Mikrofon stumm, und die Aufnahme bleibt leer.
+    let wasSpeaking = false;
+    try{ wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending; speechSynthesis.cancel(); }catch(e){}
+    if(wasSpeaking) await new Promise(r=>setTimeout(r,250));
     const stream = await getMicStream();
+    const micTrack = stream.getAudioTracks()[0];
+    lastTrackInfo = micTrack ? ('muted='+micTrack.muted+', '+micTrack.readyState) : 'keine Spur';
+    if(micTrack && micTrack.muted){
+      alert('Das Mikrofon ist gerade stummgeschaltet. Tippe oben in der Safari-Adressleiste auf das durchgestrichene Mikrofon-Symbol, um es wieder einzuschalten, und tippe dann noch einmal auf das Mikrofon.');
+      return;
+    }
     audioChunks=[];
     const mimeType = pickMimeType();
     mediaRecorder = mimeType ? new MediaRecorder(stream,{mimeType}) : new MediaRecorder(stream);
