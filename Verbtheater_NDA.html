@@ -1025,21 +1025,24 @@ function waitUnmuted(track, ms){
     const tm = setTimeout(()=>finish(!track.muted), ms);
   });
 }
-async function getMicStream(){
+// patient=false (beim Spielstart): nicht auf ein Entstummen warten.
+async function getMicStream(patient=true){
   if(cachedMicStream){
     const t = cachedMicStream.getAudioTracks()[0];
     if(t && t.readyState==='live'){
-      if(!t.muted) return cachedMicStream;
-      // stummgeschaltet (z.B. waehrend einer Sprachausgabe): kurz auf Wiedereinschalten warten
-      if(await waitUnmuted(t, 1200)) return cachedMicStream;
+      if(!t.muted || !patient) return cachedMicStream;
+      // stumm (z.B. nach einer Sprachausgabe): nur ganz kurz auf Wiedereinschalten warten
+      if(await waitUnmuted(t, 200)) return cachedMicStream;
     }
-    // Spur beendet oder dauerhaft stumm: alte Verbindung freigeben und neu anfordern
+    // Spur beendet oder stumm: alte Verbindung freigeben und neu anfordern
     try{ cachedMicStream.getTracks().forEach(x=>x.stop()); }catch(e){}
     cachedMicStream = null;
   }
   cachedMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
-  const t2 = cachedMicStream.getAudioTracks()[0];
-  if(t2 && t2.muted) await waitUnmuted(t2, 800);
+  if(patient){
+    const t2 = cachedMicStream.getAudioTracks()[0];
+    if(t2 && t2.muted) await waitUnmuted(t2, 300);
+  }
   return cachedMicStream;
 }
 // (Ende Mikrofon-Verbindung)
@@ -1061,11 +1064,9 @@ async function beginRecording(){
     return;
   }
   try{
-    // Laeuft noch eine Sprachausgabe, wird sie gestoppt: iOS schaltet sonst
+    // Laeuft noch eine Sprachausgabe, wird sie sofort gestoppt: iOS schaltet sonst
     // das Mikrofon stumm, und die Aufnahme bleibt leer.
-    let wasSpeaking = false;
-    try{ wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending; speechSynthesis.cancel(); }catch(e){}
-    if(wasSpeaking) await new Promise(r=>setTimeout(r,250));
+    try{ if(typeof speechQueue!=='undefined'){ speechQueue = []; speaking = false; } speechSynthesis.cancel(); }catch(e){}
     const stream = await getMicStream();
     const micTrack = stream.getAudioTracks()[0];
     lastTrackInfo = micTrack ? ('muted='+micTrack.muted+', '+micTrack.readyState) : 'keine Spur';
@@ -1261,6 +1262,22 @@ function showPrintPreview(page, done){
   }, 1600);
 }
 
+// Sprachausgabe "aufwaermen": Die allererste Ansage startet auf iOS sonst
+// deutlich verzoegert. Beim ersten Antippen wird einmal lautlos "gesprochen".
+(function(){
+  let warmed = false;
+  function warm(){
+    if(warmed) return; warmed = true;
+    try{
+      speechSynthesis.getVoices();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; u.lang = 'de-DE';
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', warm, {once:true, passive:true});
+})();
+
 (async function init(){
   // Beim Uebergang von der Startseite zum ersten Bild einmal kurz das
   // Mikrofon anfordern. Das schaltet auf iOS die Audio-Sitzung der Seite
@@ -1268,7 +1285,7 @@ function showPrintPreview(page, done){
   // ohne diesen Schritt bleibt Ton (Sprachausgabe wie eigene Aufnahme)
   // beim allerersten Bild sonst stumm. Der Stream wird gecacht und bei
   // der spaeteren echten Aufnahme wiederverwendet (keine zweite Abfrage).
-  try{ await getMicStream(); }catch(e){}
+  try{ await getMicStream(false); }catch(e){}
   try{
     const c = await window.storage.get('completed', false);
     if(c && c.value){

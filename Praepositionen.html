@@ -75,8 +75,9 @@
   #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;}
   .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
   .speakerBtn{border:3px solid var(--green);}
-  .micBtn{border:3px solid #d9534f;}
-  .micBtn.recording{background:#ffdcdc;}
+  .iconBtn.micBtn{border:3px solid #d9534f;}
+  .iconBtn.micBtn.recording{background:#d9534f;color:#fff;animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
   .playbackBtn{border:3px solid var(--yellow);opacity:.4;}
   .playbackBtn.ready{opacity:1;}
   #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
@@ -105,7 +106,7 @@
 <div id="printSheet"></div>
 <div id="rotateWrapper">
 <div id="app">
-  <div id="versionTag">v7.0</div>
+  <div id="versionTag">v7.2</div>
 
   <div id="endScreen">
     <h1 id="endTitle">Gut gemacht!</h1>
@@ -294,21 +295,24 @@ function waitUnmuted(track, ms){
     const tm = setTimeout(()=>finish(!track.muted), ms);
   });
 }
-async function getMicStream(){
+// patient=false (beim Spielstart): nicht auf ein Entstummen warten.
+async function getMicStream(patient=true){
   if(cachedMicStream){
     const t = cachedMicStream.getAudioTracks()[0];
     if(t && t.readyState==='live'){
-      if(!t.muted) return cachedMicStream;
-      // stummgeschaltet (z.B. waehrend einer Sprachausgabe): kurz auf Wiedereinschalten warten
-      if(await waitUnmuted(t, 1200)) return cachedMicStream;
+      if(!t.muted || !patient) return cachedMicStream;
+      // stumm (z.B. nach einer Sprachausgabe): nur ganz kurz auf Wiedereinschalten warten
+      if(await waitUnmuted(t, 200)) return cachedMicStream;
     }
-    // Spur beendet oder dauerhaft stumm: alte Verbindung freigeben und neu anfordern
+    // Spur beendet oder stumm: alte Verbindung freigeben und neu anfordern
     try{ cachedMicStream.getTracks().forEach(x=>x.stop()); }catch(e){}
     cachedMicStream = null;
   }
   cachedMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
-  const t2 = cachedMicStream.getAudioTracks()[0];
-  if(t2 && t2.muted) await waitUnmuted(t2, 800);
+  if(patient){
+    const t2 = cachedMicStream.getAudioTracks()[0];
+    if(t2 && t2.muted) await waitUnmuted(t2, 300);
+  }
   return cachedMicStream;
 }
 // (Ende Mikrofon-Verbindung)
@@ -368,7 +372,7 @@ function playRecording(){
   src.buffer = lastAudioBuffer;
   const compressor = ctx.createDynamicsCompressor();
   const gain = ctx.createGain();
-  gain.gain.value = 3.5;
+  gain.gain.value = 6;
   src.connect(compressor);
   compressor.connect(gain);
   gain.connect(ctx.destination);
@@ -387,11 +391,9 @@ async function beginRecording(){
     return;
   }
   try{
-    // Laeuft noch eine Sprachausgabe, wird sie gestoppt: iOS schaltet sonst
+    // Laeuft noch eine Sprachausgabe, wird sie sofort gestoppt: iOS schaltet sonst
     // das Mikrofon stumm, und die Aufnahme bleibt leer.
-    let wasSpeaking = false;
-    try{ wasSpeaking = speechSynthesis.speaking || speechSynthesis.pending; speechSynthesis.cancel(); }catch(e){}
-    if(wasSpeaking) await new Promise(r=>setTimeout(r,250));
+    try{ if(typeof speechQueue!=='undefined'){ speechQueue = []; speaking = false; } speechSynthesis.cancel(); }catch(e){}
     const stream = await getMicStream();
     const micTrack = stream.getAudioTracks()[0];
     lastTrackInfo = micTrack ? ('muted='+micTrack.muted+', '+micTrack.readyState) : 'keine Spur';
@@ -1084,8 +1086,24 @@ function showEndScreen(){
 }
 
 // ===================== Start =====================
+// Sprachausgabe "aufwaermen": Die allererste Ansage startet auf iOS sonst
+// deutlich verzoegert. Beim ersten Antippen wird einmal lautlos "gesprochen".
+(function(){
+  let warmed = false;
+  function warm(){
+    if(warmed) return; warmed = true;
+    try{
+      speechSynthesis.getVoices();
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; u.lang = 'de-DE';
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown', warm, {once:true, passive:true});
+})();
+
 (async function init(){
-  try{ await getMicStream(); }catch(e){}
+  try{ await getMicStream(false); }catch(e){}
   sequence = DATA_ENTRIES.slice().sort((a,b)=>a.nr-b.nr);
   startRound(sequence[0]);
 })();
