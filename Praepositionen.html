@@ -30,8 +30,14 @@
   #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:10px 10px 6px;overflow:hidden;}
   #topBar{display:flex;justify-content:space-between;align-items:flex-start;width:100%;max-width:760px;min-height:24px;}
   #hintText{font-size:15px;color:#777;max-width:460px;}
-  #palette{display:flex;gap:10px;}
-  .colorBlob{width:calc(var(--stage-w)*0.09);height:calc(var(--stage-w)*0.09);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
+  #palette{display:flex;gap:10px;align-items:flex-start;height:calc(var(--stage-w)*0.09);position:relative;z-index:6;}
+  .colorBlob{width:calc(var(--stage-w)*0.18);height:calc(var(--stage-w)*0.18);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
+  .colorBlob[data-color="purple"]{--ring:rgba(138,79,168,.55);}
+  .colorBlob[data-color="yellow"]{--ring:rgba(224,180,0,.6);}
+  .colorBlob[data-color="green"]{--ring:rgba(76,175,130,.6);}
+  @keyframes blobPulse{0%,100%{box-shadow:0 0 0 0 var(--ring);scale:1;}50%{box-shadow:0 0 0 12px rgba(0,0,0,0);scale:1.14;}}
+  .colorBlob.pulseOnce{animation:blobPulse .5s 1;}
+  .colorBlob.contact{animation:blobPulse .6s infinite;}
 
   #prapChoices{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:calc(var(--stage-w)*0.014);width:var(--stage-w);max-width:100%;margin-top:10px;padding-bottom:4px;}
   .prapBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(var(--stage-w)*0.008*var(--prap-k,1)) calc(var(--stage-w)*0.018*var(--prap-k,1));font-size:calc(var(--stage-w)*0.0297*var(--prap-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
@@ -106,7 +112,7 @@
 <div id="printSheet"></div>
 <div id="rotateWrapper">
 <div id="app">
-  <div id="versionTag">v7.2</div>
+  <div id="versionTag">v7.3</div>
 
   <div id="endScreen">
     <h1 id="endTitle">Gut gemacht!</h1>
@@ -622,19 +628,54 @@ document.addEventListener('visibilitychange', ()=>{
 });
 
 // ===================== Ziehen: Farbe =====================
+// ---- Farbkleckse: Kontaktflaeche = ganze Klecks-Flaeche (nicht nur der Fingerpunkt) ----
+function areaPoints(cx, cy, r){
+  const pts = [[cx,cy]];
+  for(let i=0;i<8;i++){ const a = i*Math.PI/4; pts.push([cx+Math.cos(a)*r*0.75, cy+Math.sin(a)*r*0.75]); }
+  return pts;
+}
+function touchesPattern(x, y, r){
+  return areaPoints(x,y,r).some(p=>patternAt(p[0],p[1]));
+}
+function colorHitsArea(x, y, r, color){
+  return areaPoints(x,y,r).some(p=>isColorAt(p[0],p[1],color));
+}
+function patternAt(x,y){
+  return (hitZoneTarget.style.display!=='none' && pixelHitInZone(hitZoneTarget, maskCtx, x, y))
+      || (hitZoneSubj.style.display!=='none' && pixelHitInZone(hitZoneSubj, maskCtxSubj, x, y))
+      || (hitZoneAkk.style.display!=='none' && pixelHitInZone(hitZoneAkk, maskCtxAkk, x, y));
+}
 function makeDraggableBlob(el){
   el.addEventListener('pointerdown', (e)=>{
     e.preventDefault();
     const color = el.dataset.color;
+    const blobR = el.offsetWidth/2;
     const ghost = el.cloneNode(true);
     ghost.classList.add('ghost');
     ghost.style.width=el.offsetWidth+'px';
     ghost.style.height=el.offsetHeight+'px';
     document.body.appendChild(ghost);
+    // aktiviert: einmal pulsieren (wie der Mikrofonbutton)
+    ghost.classList.add('pulseOnce');
+    setTimeout(()=>ghost.classList.remove('pulseOnce'), 520);
     moveGhost(ghost,e);
     el.classList.add('dragging');
     const dragPointerId = e.pointerId;
-    function onMove(ev){ if(ev.pointerId!==dragPointerId) return; moveGhost(ghost,ev); }
+    let inContact = false, lastCheck = 0;
+    function onMove(ev){
+      if(ev.pointerId!==dragPointerId) return;
+      moveGhost(ghost,ev);
+      const now = performance.now();
+      if(now - lastCheck < 60) return;     // nicht bei jedem Pixel pruefen
+      lastCheck = now;
+      const c = touchesPattern(ev.clientX, ev.clientY, blobR);
+      if(c !== inContact){
+        inContact = c;
+        ghost.classList.remove('pulseOnce', 'contact');
+        void ghost.offsetWidth;            // Animation neu starten
+        if(c) ghost.classList.add('contact');   // Kontakt mit einem Muster: erneut pulsieren
+      }
+    }
     function cleanupDrag(){
       document.removeEventListener('pointermove',onMove);
       document.removeEventListener('pointerup',onUp);
@@ -645,7 +686,7 @@ function makeDraggableBlob(el){
     }
     function onUp(ev){
       if(ev.pointerId!==dragPointerId) return;
-      const hit = !placedColor && isColorAt(ev.clientX, ev.clientY, color);
+      const hit = !placedColor && colorHitsArea(ev.clientX, ev.clientY, blobR, color);
       if(hit){
         placedColor = true;
         showMask(targetMaskImg, current.nr);
