@@ -71,8 +71,8 @@
   #verbLabel{position:absolute;background:#fff;border:3px solid #999;border-radius:14px;padding:calc(var(--stage-w)*0.009) calc(var(--stage-w)*0.025);font-size:calc(var(--stage-w)*0.0297);color:#2a2a2a;box-shadow:0 3px 6px rgba(0,0,0,.2);transform:translate(-50%,-50%) scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;z-index:4;}
   #verbLabel.show{transform:translate(-50%,-50%) scale(1);}
 
-  #verbChoices{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:12px;justify-content:flex-start;max-width:640px;margin-top:10px;min-height:52px;padding-bottom:4px;}
-  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(var(--stage-w)*0.008) calc(var(--stage-w)*0.02);font-size:calc(var(--stage-w)*0.0297);cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
+  #verbChoices{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:12px;justify-content:flex-start;align-items:center;max-width:640px;margin-top:8px;padding-bottom:4px;}
+  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:max(5px,calc(var(--stage-w)*0.008)) max(11px,calc(var(--stage-w)*0.02));font-size:max(14px,calc(var(--stage-w)*0.0297));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
   .verbBubble.dragging{opacity:.4;}
   .verbBubble.wrongShake{animation:bshake .35s;}
   @keyframes bshake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px) rotate(-3deg);}75%{transform:translateX(8px) rotate(3deg);}}
