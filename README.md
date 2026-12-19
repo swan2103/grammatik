@@ -1,3 +1,4 @@
 # Verbtheater
-V7.4 Verbtheater obere Verbleiste angepasst
+V7.5 \Verbtheater rechte Seitenleiste
+
 

@@ -56,7 +56,7 @@
   #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:10px 10px 6px;overflow:hidden;}
   #topBar{display:flex;justify-content:space-between;align-items:flex-start;width:100%;max-width:760px;min-height:24px;}
   #hintText{font-size:15px;color:#777;max-width:460px;}
-  #palette{display:flex;gap:10px;align-items:flex-start;height:calc(var(--stage-w)*0.09);position:relative;z-index:6;}
+  #palette{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--stage-w)*0.04);width:100%;}
   .colorBlob{width:calc(var(--stage-w)*0.18);height:calc(var(--stage-w)*0.18);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
   .colorBlob[data-color="purple"]{--ring:rgba(138,79,168,.55);}
   .colorBlob[data-color="yellow"]{--ring:rgba(224,180,0,.6);}
@@ -71,13 +71,16 @@
   #verbLabel{position:absolute;background:#fff;border:3px solid #999;border-radius:14px;padding:calc(var(--stage-w)*0.009) calc(var(--stage-w)*0.025);font-size:calc(var(--stage-w)*0.0297);color:#2a2a2a;box-shadow:0 3px 6px rgba(0,0,0,.2);transform:translate(-50%,-50%) scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;z-index:4;}
   #verbLabel.show{transform:translate(-50%,-50%) scale(1);}
 
-  #verbChoices{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:12px;justify-content:flex-start;align-items:center;max-width:640px;margin-top:8px;padding-bottom:4px;}
-  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:max(5px,calc(var(--stage-w)*0.008)) max(11px,calc(var(--stage-w)*0.02));font-size:max(14px,calc(var(--stage-w)*0.0297));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
+  /* Bild links, Seitenleiste rechts (Groessen setzt layoutMain() im Script) */
+  #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:0 56px;}
+  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
+  #verbChoices{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:calc(9px*var(--verb-k,1));width:100%;}
+  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(7px*var(--verb-k,1)) calc(14px*var(--verb-k,1));font-size:calc(17px*var(--verb-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
   .verbBubble.dragging{opacity:.4;}
   .verbBubble.wrongShake{animation:bshake .35s;}
   @keyframes bshake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px) rotate(-3deg);}75%{transform:translateX(8px) rotate(3deg);}}
 
-  #stageWrap{position:relative;flex:1 1 0;min-height:0;min-width:0;max-width:100%;max-height:100%;aspect-ratio:600/422;margin-top:10px;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff;-webkit-touch-callout:none;-webkit-user-select:none;}
+  #stageWrap{position:relative;flex:0 0 auto;width:60%;aspect-ratio:600/422;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff;-webkit-touch-callout:none;-webkit-user-select:none;}
   #stageImg{width:100%;height:100%;display:block;object-fit:cover;-webkit-touch-callout:none;-webkit-user-select:none;pointer-events:none;}
   .maskImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .18s;}
   .hitZone{position:absolute;background:transparent;}
@@ -148,9 +151,8 @@
   <div id="roundScreen">
     <div id="topBar">
       <div id="hintText">Ziehe das passende Verb auf das Bild.</div>
-      <div id="palette"></div>
     </div>
-    <div id="verbChoices"></div>
+    <div id="mainRow">
     <div id="stageWrap">
       <img id="stageImg" src="" alt="Comic">
       <img id="subjMaskImg" class="maskImg" alt="">
@@ -168,6 +170,14 @@
       <div id="hitZoneYellow" class="hitZone" data-color="yellow" style="display:none;"></div>
       <div id="quickJumpZone" class="hitZone" data-color="quickjump" style="left:0;top:0;width:16%;height:22%;"></div>
       <div id="verbLabel"></div>
+    </div>
+    <!-- Seitenleiste rechts neben dem Bild: zuerst die Verben, nach dem Ablegen
+         des Verbs die Farbkleckse. Hoehe = Bildhoehe, Breite wird in
+         layoutMain() aus dem restlichen Platz berechnet. -->
+    <div id="sidePanel">
+      <div id="verbChoices"></div>
+      <div id="palette"></div>
+    </div>
     </div>
     <div id="sentenceArea">
       <div id="sentenceRow">
@@ -241,23 +251,63 @@ if(window.visualViewport){
 // ResizeObserver - beobachtet die echte, vom Browser berechnete Groesse,
 // statt sie selbst zu schaetzen. Reagiert automatisch auf jede Aenderung.
 const stageWrapEl = document.getElementById('stageWrap');
-if(stageWrapEl && window.ResizeObserver){
-  const ro = new ResizeObserver(entries=>{
-    for(const entry of entries){
-      const width = entry.contentRect.width;
-      if(width>0) document.documentElement.style.setProperty('--stage-w', width+'px');
-    }
-  });
-  ro.observe(stageWrapEl);
-} else if(stageWrapEl){
-  // Rueckfall fuer sehr alte Browser ohne ResizeObserver
-  const syncStageW = ()=>{
-    const width = stageWrapEl.getBoundingClientRect().width;
-    if(width>0) document.documentElement.style.setProperty('--stage-w', width+'px');
-  };
-  syncStageW();
-  window.addEventListener('resize', syncStageW);
+const mainRowEl = document.getElementById('mainRow');
+const sidePanelEl = document.getElementById('sidePanel');
+// Bild und Seitenleiste teilen sich die Zeile #mainRow. Das Bild wird so gross
+// wie moeglich (Hoehe und Breite des tatsaechlich verfuegbaren Platzes,
+// Seitenverhaeltnis 600:422), die Seitenleiste bekommt den Rest (170-260 px)
+// und ist genauso hoch wie das Bild. --stage-w (fuer alle proportional
+// skalierten Schriften/Icons) wird direkt aus der berechneten Bildbreite gesetzt.
+let lastLayoutKey = '';
+function layoutMain(){
+  if(!mainRowEl || !stageWrapEl || !sidePanelEl) return;
+  const cs = getComputedStyle(mainRowEl);
+  const padX = (parseFloat(cs.paddingLeft)||0) + (parseFloat(cs.paddingRight)||0);
+  const gap = parseFloat(cs.columnGap) || 12;
+  const rowW = mainRowEl.clientWidth - padX;
+  const rowH = mainRowEl.clientHeight;
+  if(!(rowW>0) || !(rowH>0)) return;
+  const RATIO = 600/422, PANEL_MIN = 170, PANEL_MAX = 260;
+  const w = Math.min(rowH*RATIO, rowW - PANEL_MIN - gap);
+  if(!(w>0)) return;
+  const panelW = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rowW - w - gap));
+  const h = w/RATIO;
+  const key = [w,h,panelW].map(v=>Math.round(v)).join('x');
+  if(key !== lastLayoutKey){
+    lastLayoutKey = key;
+    stageWrapEl.style.width = w+'px';  stageWrapEl.style.height = h+'px';
+    sidePanelEl.style.width = panelW+'px'; sidePanelEl.style.height = h+'px';
+    document.documentElement.style.setProperty('--stage-w', w+'px');
+  }
+  fitSidePanel();
 }
+// Passen die Verben nicht ganz in die Seitenleiste, werden sie gleichmaessig
+// verkleinert (Mindestens 55 %), damit alle vollstaendig sichtbar bleiben.
+function fitSidePanel(){
+  const root = document.documentElement.style;
+  root.setProperty('--verb-k','1');
+  const vc = document.getElementById('verbChoices');
+  if(!vc || vc.style.display==='none' || !vc.children.length) return;
+  const kids = [...vc.children];
+  const availW = sidePanelEl.clientWidth - 12;
+  const availH = sidePanelEl.clientHeight - 12;
+  if(!(availW>0) || !(availH>0)) return;
+  let k = 1;
+  for(let i=0;i<4;i++){
+    const gap = parseFloat(getComputedStyle(vc).rowGap) || 0;
+    const needH = kids.reduce((acc,c)=>acc+c.offsetHeight,0) + gap*(kids.length-1);
+    const needW = Math.max(...kids.map(c=>c.offsetWidth));
+    const f = Math.min(availH/needH, availW/needW);
+    if(!(f<1)) break;
+    k = Math.max(0.55, k*f*0.97);
+    root.setProperty('--verb-k', k.toFixed(3));
+  }
+}
+if(mainRowEl && window.ResizeObserver){
+  new ResizeObserver(()=>layoutMain()).observe(mainRowEl);
+}
+window.addEventListener('resize', layoutMain);
+layoutMain();
 
 // Versucht, das Handy im Querformat zu fixieren, damit es beim Neigen
 // nicht selbsttaetig zurueck ins Hochformat dreht. Funktioniert nur in
@@ -370,6 +420,7 @@ function startImageRound(v){
   // mit ihrer CSS-Mindesthoehe gemessen, was zu viel Platz reservierte und
   // das Bild kleiner als noetig berechnete.
   adaptToLandscapeScreen();
+  layoutMain();
 }
 
 function buildVerbChoices(){
