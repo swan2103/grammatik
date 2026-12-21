@@ -74,8 +74,8 @@
   /* Bild links, Seitenleiste rechts (Groessen setzt layoutMain() im Script) */
   #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:0 56px;}
   #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
-  #verbChoices{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:calc(9px*var(--verb-k,1));width:100%;}
-  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(7px*var(--verb-k,1)) calc(14px*var(--verb-k,1));font-size:calc(17px*var(--verb-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
+  #verbChoices{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:calc(6px*var(--verb-k,1));width:100%;}
+  .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(4px*var(--verb-k,1)) calc(14px*var(--verb-k,1));font-size:calc(20px*var(--verb-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
   .verbBubble.dragging{opacity:.4;}
   .verbBubble.wrongShake{animation:bshake .35s;}
   @keyframes bshake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px) rotate(-3deg);}75%{transform:translateX(8px) rotate(3deg);}}
@@ -118,7 +118,7 @@
   .iconBtn.playbackBtn.ready{opacity:1;pointer-events:auto;border-color:var(--yellow);}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
 
-  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;}
+  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;position:relative;left:var(--stage-shift,0px);}
   #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
   #nextBtn{display:inline-flex;visibility:hidden;align-items:center;gap:8px;font-size:calc(var(--stage-w)*0.0281);padding:calc(var(--stage-w)*0.0156) calc(var(--stage-w)*0.0344);border-radius:30px;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);}
   #nextBtn:hover{filter:brightness(1.08);}
@@ -278,6 +278,8 @@ function layoutMain(){
     stageWrapEl.style.width = w+'px';  stageWrapEl.style.height = h+'px';
     sidePanelEl.style.width = panelW+'px'; sidePanelEl.style.height = h+'px';
     document.documentElement.style.setProperty('--stage-w', w+'px');
+    // untere Zeile (Lautsprecher/Mikro/weiter) mittig UNTER dem Bild, nicht mittig im Bildschirm
+    document.documentElement.style.setProperty('--stage-shift', (-(panelW+gap)/2)+'px');
   }
   fitSidePanel();
 }
