@@ -1,5 +1,5 @@
 # Verbtheater
-V7.5.2  Verbtheater rechte Seitenleiste und Fuß zentriert
+V7.6 Verbtheater rechte Seitenleiste und Fuß zentriert
 
 
 
