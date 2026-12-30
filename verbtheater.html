@@ -28,7 +28,7 @@
   }
   #app{position:relative;width:100%;height:100%;}
 
-  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;}
+  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:2px;}
   .doneIcon{width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
   .doneIcon img{width:100%;height:100%;object-fit:cover;}
   .doneIcon:hover{opacity:1;filter:grayscale(.4);}
@@ -87,10 +87,10 @@
   #stageWrap.shake{animation:shake .3s;}
   @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
 
-  #sentenceArea{margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;width:100%;max-width:640px;}
-  #sentenceRow{display:flex;align-items:center;gap:10px;width:100%;justify-content:center;}
-  #slots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-  .slot{min-width:110px;height:44px;border:3px dashed #ccc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;padding:0 10px;}
+  #sentenceArea{margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;align-self:flex-start;margin-left:56px;width:max-content;max-width:calc(100% - 56px);}
+  #sentenceRow{display:flex;align-items:center;gap:calc(10px*var(--sent-k,1));width:100%;justify-content:center;}
+  #slots{display:flex;gap:calc(10px*var(--sent-k,1));flex-wrap:wrap;justify-content:center;}
+  .slot{min-width:calc(110px*var(--sent-k,1));height:calc(44px*var(--sent-k,1));border:3px dashed #ccc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(16px*var(--sent-k,1));padding:0 calc(10px*var(--sent-k,1));}
   .slot.slot-nom{border-color:rgba(47,163,47,.65);}
   .slot.slot-akk{border-color:rgba(224,180,0,.8);}
   .slot.slot-verb{border-color:#ccc;}
@@ -99,8 +99,8 @@
   .slot.shake{animation:shake .3s;}
   @keyframes hop{0%,100%{transform:translateY(0);}30%{transform:translateY(-14px);}55%{transform:translateY(0);}75%{transform:translateY(-7px);}}
 
-  #tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-  .tile{background:#fff;border:2px solid #999;border-radius:10px;padding:8px 16px;font-size:16px;cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.12);touch-action:none;}
+  #tiles{display:flex;gap:calc(10px*var(--sent-k,1));flex-wrap:wrap;justify-content:center;}
+  .tile{background:#fff;border:2px solid #999;border-radius:10px;padding:calc(8px*var(--sent-k,1)) calc(16px*var(--sent-k,1));font-size:calc(16px*var(--sent-k,1));cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.12);touch-action:none;}
   .tile.tile-nom{border-color:var(--green);}
   .tile.tile-akk{border-color:var(--yellow);}
   .tile.tile-verb{border-color:#999;}
@@ -118,7 +118,7 @@
   .iconBtn.playbackBtn.ready{opacity:1;pointer-events:auto;border-color:var(--yellow);}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
 
-  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;position:relative;left:var(--stage-shift,0px);}
+  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
   #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
   #nextBtn{display:inline-flex;visibility:hidden;align-items:center;gap:8px;font-size:calc(var(--stage-w)*0.0281);padding:calc(var(--stage-w)*0.0156) calc(var(--stage-w)*0.0344);border-radius:30px;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);}
   #nextBtn:hover{filter:brightness(1.08);}
@@ -259,6 +259,46 @@ const sidePanelEl = document.getElementById('sidePanel');
 // und ist genauso hoch wie das Bild. --stage-w (fuer alle proportional
 // skalierten Schriften/Icons) wird direkt aus der berechneten Bildbreite gesetzt.
 let lastLayoutKey = '';
+let lastShift = 0;   // um so viel liegt die Bildmitte links von der Bildschirmmitte
+// Die Zeilen mit den Satzteilen und die Zeile mit den Buttons stehen mittig UNTER
+// dem Comicbild (nicht mittig im Bildschirm). Das Bild liegt wegen der Seitenleiste
+// links von der Mitte, also wandert der Block mit nach links - aber nie so weit, dass
+// er unter die Bildleiste ganz links rutscht (mind. 56 px). Ist der Block breiter als
+// das Bild, bleibt die Button-Zeile trotzdem genau unter dem Bild.
+// Wie bei den Verben: Passen die Satzteil- und Kachelzeile nicht in die Breite, die unter dem
+// Bild zur Verfuegung steht, werden sie gleichmaessig verkleinert (mindestens 50 %).
+function fitSentenceRows(maxW){
+  const root = document.documentElement.style;
+  root.setProperty('--sent-k','1');
+  const rows = ['slots','tiles'].map(id=>document.getElementById(id)).filter(Boolean);
+  let k = 1;
+  for(let i=0;i<4;i++){
+    const need = Math.max(0, ...rows.map(r=>r.offsetWidth));
+    if(!(need>maxW)) break;
+    k = Math.max(0.5, k*(maxW/need)*0.98);
+    root.setProperty('--sent-k', k.toFixed(3));
+  }
+}
+function positionSentenceArea(){
+  const sa = document.getElementById('sentenceArea');
+  const rs = document.getElementById('roundScreen');
+  const bb = document.getElementById('bottomBar');
+  if(!sa || !rs || !stageWrapEl) return;
+  const rcs = getComputedStyle(rs);
+  const Wc = rs.clientWidth - (parseFloat(rcs.paddingLeft)||0) - (parseFloat(rcs.paddingRight)||0);
+  const stageW = parseFloat(stageWrapEl.style.width);
+  if(!(Wc>0) || !(stageW>0)) return;
+  const xc = Wc/2 - lastShift;                          // Mitte des Bildes
+  const maxW = Math.max(stageW, 2*(xc - 56));           // so breit darf der Block sein, ohne unter die Bildleiste links zu geraten
+  fitSentenceRows(maxW);
+  sa.style.marginLeft = '0px';                          // natuerliche Breite ohne eigene Verschiebung messen
+  if(bb) bb.style.marginLeft = '0px';
+  const w = sa.offsetWidth;
+  if(!(w>0)){ sa.style.marginLeft = '56px'; return; }
+  const L = Math.max(56, Math.min(Wc - w, xc - w/2));   // mittig unter dem Bild
+  sa.style.marginLeft = L+'px';
+  if(bb){ const stageLeft = xc - stageW/2; bb.style.marginLeft = Math.max(0, stageLeft - L)+'px'; }
+}
 function layoutMain(){
   if(!mainRowEl || !stageWrapEl || !sidePanelEl) return;
   const cs = getComputedStyle(mainRowEl);
@@ -279,9 +319,10 @@ function layoutMain(){
     sidePanelEl.style.width = panelW+'px'; sidePanelEl.style.height = h+'px';
     document.documentElement.style.setProperty('--stage-w', w+'px');
     // untere Zeile (Lautsprecher/Mikro/weiter) mittig UNTER dem Bild, nicht mittig im Bildschirm
-    document.documentElement.style.setProperty('--stage-shift', (-(panelW+gap)/2)+'px');
+    lastShift = (panelW+gap)/2;
   }
   fitSidePanel();
+  positionSentenceArea();
 }
 // Passen die Verben nicht ganz in die Seitenleiste, werden sie gleichmaessig
 // verkleinert (Mindestens 55 %), damit alle vollstaendig sichtbar bleiben.
@@ -307,6 +348,8 @@ function fitSidePanel(){
 }
 if(mainRowEl && window.ResizeObserver){
   new ResizeObserver(()=>layoutMain()).observe(mainRowEl);
+  const saEl = document.getElementById('sentenceArea');
+  if(saEl) new ResizeObserver(()=>positionSentenceArea()).observe(saEl);   // Satzteile erscheinen -> neu mittig ausrichten
 }
 window.addEventListener('resize', layoutMain);
 layoutMain();
@@ -374,6 +417,21 @@ function remainingSequence(){
   return sequence.filter(v=>!completedNrs.has(v.nr));
 }
 
+// Bildleiste links: nie hoeher als der Bildschirm; bei vielen Bildern scrollbar.
+// Die Hoehe wird in Layout-Pixeln (clientHeight) gemessen - im gedrehten
+// Handy-Hochformat waere die sichtbare Hoehe (getBoundingClientRect) falsch.
+function syncDoneRailHeight(){
+  const app = document.getElementById('app'), rail = document.getElementById('doneRail');
+  if(!app || !rail) return;
+  const h = app.clientHeight;
+  if(h>0) rail.style.maxHeight = Math.round(h*0.82)+'px';
+}
+window.addEventListener('resize', syncDoneRailHeight);
+(function(){
+  const appEl = document.getElementById('app');
+  if(appEl && window.ResizeObserver) new ResizeObserver(syncDoneRailHeight).observe(appEl);
+})();
+
 function renderDoneRail(){
   doneRail.innerHTML='';
   [...completedNrs].sort((a,b)=>a-b).forEach(nr=>{
@@ -387,6 +445,8 @@ function renderDoneRail(){
     div.onclick=()=>startImageRound(v);
     doneRail.appendChild(div);
   });
+  syncDoneRailHeight();
+  doneRail.scrollTop = doneRail.scrollHeight;   // neuestes Bild sichtbar halten
 }
 
 let current = null;
