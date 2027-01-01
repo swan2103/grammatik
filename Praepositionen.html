@@ -30,7 +30,10 @@
   #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:10px 10px 6px;overflow:hidden;}
   #topBar{display:flex;justify-content:space-between;align-items:flex-start;width:100%;max-width:760px;min-height:24px;}
   #hintText{font-size:15px;color:#777;max-width:460px;}
-  #palette{display:flex;gap:10px;align-items:flex-start;height:calc(var(--stage-w)*0.09);position:relative;z-index:6;}
+  /* Bild links, Seitenleiste rechts (Groessen setzt layoutMain() im Script) */
+  #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:0 56px;}
+  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
+  #palette{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--stage-w)*0.04);width:100%;}
   .colorBlob{width:calc(var(--stage-w)*0.18);height:calc(var(--stage-w)*0.18);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
   .colorBlob[data-color="purple"]{--ring:rgba(138,79,168,.55);}
   .colorBlob[data-color="yellow"]{--ring:rgba(224,180,0,.6);}
@@ -39,27 +42,27 @@
   .colorBlob.pulseOnce{animation:blobPulse .5s 1;}
   .colorBlob.contact{animation:blobPulse .6s infinite;}
 
-  #prapChoices{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:calc(var(--stage-w)*0.014);width:var(--stage-w);max-width:100%;margin-top:10px;padding-bottom:4px;}
+  #prapChoices{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:calc(6px*var(--prap-k,1));width:100%;}
   .prapBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(var(--stage-w)*0.008*var(--prap-k,1)) calc(var(--stage-w)*0.018*var(--prap-k,1));font-size:calc(var(--stage-w)*0.0297*var(--prap-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
   .prapBubble.matched{visibility:hidden;}
 
   #versionTag{position:absolute;top:2px;left:4px;font-size:11px;color:#bbb;z-index:6;}
   #progressCounter{position:absolute;left:10px;top:10px;z-index:5;font-size:13px;color:#777;background:#fff;padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.15);}
-  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:2px;}
-  .doneIcon{width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
-  .doneIcon img{width:100%;height:100%;object-fit:cover;}
+  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;padding:2px;}
+  .doneIcon{flex:0 0 auto;width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
+  .doneIcon img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none;}
   .doneIcon:hover{opacity:1;filter:grayscale(.4);}
-  #stageWrap{position:relative;flex:1 1 0;min-height:0;min-width:0;max-width:100%;max-height:100%;aspect-ratio:600/422;margin-top:10px;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff;-webkit-touch-callout:none;-webkit-user-select:none;}
+  #stageWrap{position:relative;flex:0 0 auto;width:60%;aspect-ratio:600/422;border-radius:10px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18);background:#fff;-webkit-touch-callout:none;-webkit-user-select:none;}
   #stageImg{width:100%;height:100%;display:block;object-fit:cover;-webkit-touch-callout:none;-webkit-user-select:none;pointer-events:none;}
   .maskImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .18s;}
   .hitZone{position:absolute;background:transparent;}
   #prapLabel{position:absolute;background:#fff;border:3px solid #999;border-radius:14px;padding:calc(var(--stage-w)*0.009) calc(var(--stage-w)*0.025);font-size:calc(var(--stage-w)*0.0297);color:#2a2a2a;box-shadow:0 3px 6px rgba(0,0,0,.2);transform:translate(-50%,-50%) scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;z-index:4;}
   #prapLabel.show{transform:translate(-50%,-50%) scale(1);pointer-events:auto;cursor:pointer;}
 
-  #sentenceArea{margin-top:6px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:50px;width:100%;max-width:640px;}
-  #sentenceRow{display:flex;align-items:center;gap:8px;width:100%;justify-content:center;}
-  #slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-  .slot{min-width:90px;height:38px;border:3px solid #ccc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;padding:0 8px;background:#fff;}
+  #sentenceArea{margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;align-self:flex-start;margin-left:56px;width:max-content;max-width:calc(100% - 56px);}
+  #sentenceRow{display:flex;align-items:center;gap:calc(10px*var(--sent-k,1));width:100%;justify-content:center;}
+  #slots{display:flex;gap:calc(10px*var(--sent-k,1));flex-wrap:wrap;justify-content:center;}
+  .slot{min-width:calc(110px*var(--sent-k,1));height:calc(44px*var(--sent-k,1));border:3px dashed #ccc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(16px*var(--sent-k,1));padding:0 calc(10px*var(--sent-k,1));}
   .slot.tile-subj{border-color:var(--green);}
   .slot.tile-verb{border-color:#999;}
   .slot.tile-akk{border-color:var(--yellow);}
@@ -69,16 +72,16 @@
   .slot.shake{animation:shake .3s;}
   @keyframes hop{0%{transform:scale(1);}40%{transform:scale(1.12);}100%{transform:scale(1);}}
   @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
-  #tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;min-height:40px;}
-  .tile{background:#fff;border:2px solid #999;border-radius:10px;padding:7px 14px;font-size:15px;cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.12);touch-action:none;}
+  #tiles{display:flex;gap:calc(10px*var(--sent-k,1));flex-wrap:wrap;justify-content:center;}
+  .tile{background:#fff;border:2px solid #999;border-radius:10px;padding:calc(8px*var(--sent-k,1)) calc(16px*var(--sent-k,1));font-size:calc(16px*var(--sent-k,1));cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.12);touch-action:none;}
   .tile.tile-subj{border-color:var(--green);}
   .tile.tile-verb{border-color:#999;}
   .tile.tile-akk{border-color:var(--yellow);}
   .tile.dragging{opacity:.5;}
   .tile.hidden{display:none;}
 
-  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:2px;gap:12px;}
-  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;}
+  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
+  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);}
   .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
   .speakerBtn{border:3px solid var(--green);}
   .iconBtn.micBtn{border:3px solid #d9534f;}
@@ -86,7 +89,7 @@
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
   .playbackBtn{border:3px solid var(--yellow);opacity:.4;}
   .playbackBtn.ready{opacity:1;}
-  #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;}
   #nextBtn{font-size:16px;padding:10px 18px;border-radius:20px;border:none;background:var(--green);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2);cursor:pointer;visibility:hidden;}
 
   .ghost{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%);}
@@ -122,11 +125,11 @@
 
   <div id="roundScreen">
     <div id="progressCounter"></div>
-    <div id="doneRail"></div>    <div id="topBar">
-      <div id="hintText">Ziehe die passende Präposition auf das Bild.</div>
-      <div id="palette"></div>
+    <div id="doneRail"></div>
+    <div id="topBar">
+      <div id="hintText">Ziehe die passende Präposition auf den markierten Ausdruck.</div>
     </div>
-    <div id="prapChoices"></div>
+    <div id="mainRow">
     <div id="stageWrap">
       <img id="stageImg" src="" alt="Comic">
       <img id="targetMaskImg" class="maskImg" alt="">
@@ -137,6 +140,12 @@
       <div id="hitZoneSubj" class="hitZone" data-color="subj" style="display:none;"></div>
       <div id="quickJumpZone" class="hitZone" data-color="quickjump" style="left:0;top:0;width:16%;height:22%;"></div>
       <div id="prapLabel"></div>
+    </div>
+    <!-- Seitenleiste rechts neben dem Bild: zuerst die Präpositionen, nach dem Ablegen die Farbkleckse. Höhe = Bildhöhe, Breite wird in layoutMain() aus dem restlichen Platz berechnet. -->
+    <div id="sidePanel">
+      <div id="prapChoices"></div>
+      <div id="palette"></div>
+    </div>
     </div>
     <div id="sentenceArea">
       <div id="sentenceRow">
@@ -211,6 +220,35 @@ const micBtn = document.getElementById('micBtn');
 const playbackBtn = document.getElementById('playbackBtn');
 const nextBtn = document.getElementById('nextBtn');
 const doneRail = document.getElementById('doneRail');
+
+// Ziehen der Laufleiste (Maus oder Touch) zum Scrollen; Klick auf Icons bleibt erhalten
+(function(){
+  let isDown=false, startY=0, startScroll=0, moved=0;
+  function onDown(e){
+    isDown=true; moved=0;
+    startY=e.clientY; startScroll=doneRail.scrollTop;
+    doneRail.style.cursor='grabbing';
+  }
+  function onMove(e){
+    if(!isDown) return;
+    const dy=e.clientY-startY;
+    moved=Math.max(moved,Math.abs(dy));
+    doneRail.scrollTop=startScroll-dy;
+  }
+  function onEnd(){
+    if(!isDown) return;
+    isDown=false;
+    doneRail.style.cursor='grab';
+  }
+  doneRail.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onEnd);
+  window.addEventListener('pointercancel', onEnd);
+  window.addEventListener('blur', onEnd);
+  doneRail.addEventListener('click', (e)=>{
+    if(moved>=6){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
 const progressCounter = document.getElementById('progressCounter');
 
 let current = null;
@@ -235,24 +273,107 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('resize', adaptToLandscapeScreen);
 }
 const stageWrapEl = document.getElementById('stageWrap');
-if(stageWrapEl && window.ResizeObserver){
-  const ro = new ResizeObserver(entries=>{
-    for(const entry of entries){
-      const width = entry.contentRect.width;
-      if(width>0) document.documentElement.style.setProperty('--stage-w', width+'px');
-    }
-    if(typeof fitPrapChoices==='function') fitPrapChoices();
-  });
-  ro.observe(stageWrapEl);
-} else if(stageWrapEl){
-  const syncStageW = ()=>{
-    const width = stageWrapEl.getBoundingClientRect().width;
-    if(width>0) document.documentElement.style.setProperty('--stage-w', width+'px');
-    if(typeof fitPrapChoices==='function') fitPrapChoices();
-  };
-  syncStageW();
-  window.addEventListener('resize', syncStageW);
+const mainRowEl = document.getElementById('mainRow');
+const sidePanelEl = document.getElementById('sidePanel');
+// Bild und Seitenleiste teilen sich die Zeile #mainRow. Das Bild wird so gross
+// wie moeglich (Hoehe und Breite des tatsaechlich verfuegbaren Platzes,
+// Seitenverhaeltnis 600:422), die Seitenleiste bekommt den Rest (170-260 px)
+// und ist genauso hoch wie das Bild. --stage-w (fuer alle proportional
+// skalierten Schriften/Icons) wird direkt aus der berechneten Bildbreite gesetzt.
+let lastLayoutKey = '';
+let lastShift = 0;   // um so viel liegt die Bildmitte links von der Bildschirmmitte
+// Die Zeilen mit den Satzteilen und die Zeile mit den Buttons stehen mittig UNTER
+// dem Comicbild (nicht mittig im Bildschirm). Das Bild liegt wegen der Seitenleiste
+// links von der Mitte, also wandert der Block mit nach links - aber nie so weit, dass
+// er unter die Bildleiste ganz links rutscht (mind. 56 px). Ist der Block breiter als
+// das Bild, bleibt die Button-Zeile trotzdem genau unter dem Bild.
+// Wie bei den Verben: Passen die Satzteil- und Kachelzeile nicht in die Breite, die unter dem
+// Bild zur Verfuegung steht, werden sie gleichmaessig verkleinert (mindestens 50 %).
+function fitSentenceRows(maxW){
+  const root = document.documentElement.style;
+  root.setProperty('--sent-k','1');
+  const rows = ['slots','tiles'].map(id=>document.getElementById(id)).filter(Boolean);
+  let k = 1;
+  for(let i=0;i<4;i++){
+    const need = Math.max(0, ...rows.map(r=>r.offsetWidth));
+    if(!(need>maxW)) break;
+    k = Math.max(0.5, k*(maxW/need)*0.98);
+    root.setProperty('--sent-k', k.toFixed(3));
+  }
 }
+function positionSentenceArea(){
+  const sa = document.getElementById('sentenceArea');
+  const rs = document.getElementById('roundScreen');
+  const bb = document.getElementById('bottomBar');
+  if(!sa || !rs || !stageWrapEl) return;
+  const rcs = getComputedStyle(rs);
+  const Wc = rs.clientWidth - (parseFloat(rcs.paddingLeft)||0) - (parseFloat(rcs.paddingRight)||0);
+  const stageW = parseFloat(stageWrapEl.style.width);
+  if(!(Wc>0) || !(stageW>0)) return;
+  const xc = Wc/2 - lastShift;                          // Mitte des Bildes
+  const maxW = Math.max(stageW, 2*(xc - 56));           // so breit darf der Block sein, ohne unter die Bildleiste links zu geraten
+  fitSentenceRows(maxW);
+  sa.style.marginLeft = '0px';                          // natuerliche Breite ohne eigene Verschiebung messen
+  if(bb) bb.style.marginLeft = '0px';
+  const w = sa.offsetWidth;
+  if(!(w>0)){ sa.style.marginLeft = '56px'; return; }
+  const L = Math.max(56, Math.min(Wc - w, xc - w/2));   // mittig unter dem Bild
+  sa.style.marginLeft = L+'px';
+}
+function layoutMain(){
+  if(!mainRowEl || !stageWrapEl || !sidePanelEl) return;
+  const cs = getComputedStyle(mainRowEl);
+  const padX = (parseFloat(cs.paddingLeft)||0) + (parseFloat(cs.paddingRight)||0);
+  const gap = parseFloat(cs.columnGap) || 12;
+  const rowW = mainRowEl.clientWidth - padX;
+  const rowH = mainRowEl.clientHeight;
+  if(!(rowW>0) || !(rowH>0)) return;
+  const RATIO = 600/422, PANEL_MIN = 170, PANEL_MAX = 260;
+  const w = Math.min(rowH*RATIO, rowW - PANEL_MIN - gap);
+  if(!(w>0)) return;
+  const panelW = Math.max(PANEL_MIN, Math.min(PANEL_MAX, rowW - w - gap));
+  const h = w/RATIO;
+  const key = [w,h,panelW].map(v=>Math.round(v)).join('x');
+  if(key !== lastLayoutKey){
+    lastLayoutKey = key;
+    stageWrapEl.style.width = w+'px';  stageWrapEl.style.height = h+'px';
+    sidePanelEl.style.width = panelW+'px'; sidePanelEl.style.height = h+'px';
+    document.documentElement.style.setProperty('--stage-w', w+'px');
+    // untere Zeile (Lautsprecher/Mikro/weiter) mittig UNTER dem Bild, nicht mittig im Bildschirm
+    lastShift = (panelW+gap)/2;
+  }
+  fitSidePanel();
+  positionSentenceArea();
+}
+// Passen die Praepositionen nicht ganz in die Seitenleiste, werden sie gleichmaessig
+// verkleinert (Mindestens 55 %), damit alle vollstaendig sichtbar bleiben.
+function fitSidePanel(){
+  const root = document.documentElement.style;
+  root.setProperty('--prap-k','1');
+  const vc = document.getElementById('prapChoices');
+  if(!vc || vc.style.display==='none' || !vc.children.length) return;
+  const kids = [...vc.children];
+  const availW = sidePanelEl.clientWidth - 12;
+  const availH = sidePanelEl.clientHeight - 12;
+  if(!(availW>0) || !(availH>0)) return;
+  let k = 1;
+  for(let i=0;i<4;i++){
+    const gap = parseFloat(getComputedStyle(vc).rowGap) || 0;
+    const needH = kids.reduce((acc,c)=>acc+c.offsetHeight,0) + gap*(kids.length-1);
+    const needW = Math.max(...kids.map(c=>c.offsetWidth));
+    const f = Math.min(availH/needH, availW/needW);
+    if(!(f<1)) break;
+    k = Math.max(0.55, k*f*0.97);
+    root.setProperty('--prap-k', k.toFixed(3));
+  }
+}
+if(mainRowEl && window.ResizeObserver){
+  new ResizeObserver(()=>layoutMain()).observe(mainRowEl);
+  const saEl = document.getElementById('sentenceArea');
+  if(saEl) new ResizeObserver(()=>positionSentenceArea()).observe(saEl);   // Satzteile erscheinen -> neu mittig ausrichten
+}
+window.addEventListener('resize', layoutMain);
+layoutMain();
 
 // Bildleiste links (#doneRail) soll scrollen koennen, sobald sie nicht
 // mehr in den verfuegbaren Platz passt. Prozent-Hoehe war in der
@@ -708,27 +829,8 @@ function makeDraggableBlob(el){
 // ===================== Rundenablauf =====================
 function shuffle(arr){ return arr.slice().sort(()=>Math.random()-0.5); }
 
-// Passt die Praepositionen-Zeile an die Bildbreite an: Falls die fuenf
-// Woerter zusammen breiter waeren als das Bild, werden sie gleichmaessig
-// verkleinert, damit alle vollstaendig sichtbar bleiben.
-function fitPrapChoices(){
-  const root = document.documentElement.style;
-  root.setProperty('--prap-k','1');
-  const row = prapChoicesEl;
-  const avail = row.clientWidth;
-  if(!(avail>0) || !row.children.length) return;
-  const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
-  let k = 1;
-  for(let i=0;i<4;i++){
-    let need = gap*(row.children.length-1);
-    for(const c of row.children) need += c.offsetWidth;
-    if(need <= avail) break;
-    k = Math.max(0.4, k*(avail/need)*0.98);
-    root.setProperty('--prap-k', k.toFixed(3));
-  }
-}
 function buildPrapChoices(){
-  prapChoicesEl.style.visibility = '';
+  prapChoicesEl.style.display = 'flex';
   prapChoicesEl.innerHTML='';
   const wrong = shuffle(ALL_PREPS.filter(p=>p!==current.prap)).slice(0,4);
   const choices = shuffle([current.prap, ...wrong]);
@@ -740,7 +842,7 @@ function buildPrapChoices(){
     prapChoicesEl.appendChild(b);
     makeDraggablePrapBubble(b);
   });
-  fitPrapChoices();
+  fitSidePanel();
 }
 function buildPalette(){
   paletteEl.innerHTML='';
@@ -754,8 +856,8 @@ function buildPalette(){
   });
 }
 async function onPrapMatched(){
-  prapChoicesEl.style.visibility = 'hidden';
-  hintText.textContent = 'Ziehe die passende Farbe auf das Bild.';
+  prapChoicesEl.style.display = 'none';
+  hintText.textContent = 'Ziehe die passende Farbe auf den markierten Ausdruck.';
   const [x,y] = current.labelPos;
   prapLabel.textContent = current.prap;
   prapLabel.style.left = x+'%';
@@ -916,6 +1018,7 @@ function renderDoneRail(){
     div.className='doneIcon';
     div.title=item.prap;
     const img = document.createElement('img');
+    img.draggable = false;
     img.src = savedColoredImages[nr] || ('data:image/jpeg;base64,'+IMAGES[nr]);
     div.appendChild(img);
     div.onclick=()=>startRound(item);
@@ -933,6 +1036,7 @@ async function startRound(item){
   stageImg.src = 'data:image/jpeg;base64,'+IMAGES[item.nr];
   endScreen.style.display='none';
   roundScreen.style.display='flex';
+  doneRail.style.display='flex';
   nextBtn.style.visibility='hidden';
   voiceRow.style.display='none';
   playbackBtn.classList.remove('ready');
@@ -946,7 +1050,7 @@ async function startRound(item){
   subjMaskImg.style.opacity = 0; subjMaskImg.removeAttribute('src');
   akkMaskImg.style.opacity = 0; akkMaskImg.removeAttribute('src');
   prapLabel.textContent=''; prapLabel.classList.remove('show');
-  hintText.textContent='Ziehe die passende Präposition auf das Bild.';
+  hintText.textContent='Ziehe die passende Präposition auf den markierten Ausdruck.';
   targetMaskImg.src = 'data:image/png;base64,'+MASKS_GRAY[item.nr];
   targetMaskImg.style.opacity = 1;
   await loadMaskCanvas(maskCtx, MASKS[item.nr]);
@@ -1117,6 +1221,7 @@ function renderEndMenu(buttons){
   });
 }
 function showEndScreen(){
+  doneRail.style.display='none';
   document.getElementById('endMenu').style.display='flex';
   document.getElementById('endClap').style.display='';
   document.getElementById('endTitle').textContent = 'Gut gemacht!';

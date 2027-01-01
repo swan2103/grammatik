@@ -28,9 +28,9 @@
   }
   #app{position:relative;width:100%;height:100%;}
 
-  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:2px;}
-  .doneIcon{width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
-  .doneIcon img{width:100%;height:100%;object-fit:cover;}
+  #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;padding:2px;}
+  .doneIcon{flex:0 0 auto;width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
+  .doneIcon img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none;}
   .doneIcon:hover{opacity:1;filter:grayscale(.4);}
 
   #endScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:24px 20px;overflow-y:auto;}
@@ -107,7 +107,7 @@
   .tile.dragging{opacity:.5;}
   .tile.hidden{display:none;}
 
-  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;}
+  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);}
   .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
   .iconBtn:hover{transform:scale(1.08);}
   .iconBtn:active{transform:scale(.92);}
@@ -118,8 +118,8 @@
   .iconBtn.playbackBtn.ready{opacity:1;pointer-events:auto;border-color:var(--yellow);}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
 
-  #bottomBar{width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
-  #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
+  #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;}
   #nextBtn{display:inline-flex;visibility:hidden;align-items:center;gap:8px;font-size:calc(var(--stage-w)*0.0281);padding:calc(var(--stage-w)*0.0156) calc(var(--stage-w)*0.0344);border-radius:30px;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);}
   #nextBtn:hover{filter:brightness(1.08);}
 
@@ -297,7 +297,6 @@ function positionSentenceArea(){
   if(!(w>0)){ sa.style.marginLeft = '56px'; return; }
   const L = Math.max(56, Math.min(Wc - w, xc - w/2));   // mittig unter dem Bild
   sa.style.marginLeft = L+'px';
-  if(bb){ const stageLeft = xc - stageW/2; bb.style.marginLeft = Math.max(0, stageLeft - L)+'px'; }
 }
 function layoutMain(){
   if(!mainRowEl || !stageWrapEl || !sidePanelEl) return;
@@ -398,6 +397,35 @@ let sentenceByNr = {};
 
 const roundScreen  = document.getElementById('roundScreen');
 const doneRail = document.getElementById('doneRail');
+
+// Ziehen der Laufleiste (Maus oder Touch) zum Scrollen; Klick auf Icons bleibt erhalten
+(function(){
+  let isDown=false, startY=0, startScroll=0, moved=0;
+  function onDown(e){
+    isDown=true; moved=0;
+    startY=e.clientY; startScroll=doneRail.scrollTop;
+    doneRail.style.cursor='grabbing';
+  }
+  function onMove(e){
+    if(!isDown) return;
+    const dy=e.clientY-startY;
+    moved=Math.max(moved,Math.abs(dy));
+    doneRail.scrollTop=startScroll-dy;
+  }
+  function onEnd(){
+    if(!isDown) return;
+    isDown=false;
+    doneRail.style.cursor='grab';
+  }
+  doneRail.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onEnd);
+  window.addEventListener('pointercancel', onEnd);
+  window.addEventListener('blur', onEnd);
+  doneRail.addEventListener('click', (e)=>{
+    if(moved>=6){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
 const paletteEl = document.getElementById('palette');
 const stageWrap = document.getElementById('stageWrap');
 const stageImg = document.getElementById('stageImg');
@@ -440,6 +468,7 @@ function renderDoneRail(){
     div.className='doneIcon';
     div.title=v.inf;
     const img = document.createElement('img');
+    img.draggable = false;
     img.src = savedColoredImages[nr] || ('data:image/jpeg;base64,'+IMAGES[nr]);
     div.appendChild(img);
     div.onclick=()=>startImageRound(v);
@@ -464,6 +493,7 @@ function startImageRound(v){
   stageImg.src = 'data:image/jpeg;base64,'+IMAGES[v.nr];
   endScreen.style.display='none';
   roundScreen.style.display='flex';
+  doneRail.style.display='flex';
   nextBtn.style.visibility='hidden';
   voiceRow.style.display='none';
   playbackBtn.classList.remove('ready');
@@ -1079,11 +1109,13 @@ function pickMimeType(){
   return '';
 }
 
-// Aufnahmen werden ueber die Web-Audio-API dekodiert und abgespielt statt
-// ueber ein <audio>-Element - das <audio>-Element verweigert auf manchen
-// Geraeten (z.B. iPad Safari) die Wiedergabe von MediaRecorder-Aufnahmen
-// mit "operation not supported". decodeAudioData ist zuverlässiger und
-// liefert ausserdem sofort die echte Dauer (kein Infinity-Dauer-Hack noetig).
+// Aufnahme-Wiedergabe: primaer ueber ein <audio>-Element. Das <audio>-Element
+// nutzt denselben Ausgabepfad wie die Computerstimme (speechSynthesis), klingt
+// damit vergleichbar laut und braucht keine manuelle Verstaerkung. Fallback
+// (falls das Element die Aufnahme nicht abspielen kann): Web-Audio-API mit
+// decodeAudioData und moderatem Gain.
+const playbackAudio = new Audio();
+playbackAudio.preload = 'auto';
 let audioCtx = null;
 function getAudioCtx(){
   if(!audioCtx){
@@ -1095,9 +1127,10 @@ function getAudioCtx(){
   return audioCtx;
 }
 let lastAudioBuffer = null;
-async function decodeRecording(blobUrl){
+async function ensureDecodedRecording(){
+  if(lastAudioBuffer || !studentAudioURL) return !!lastAudioBuffer;
   try{
-    const resp = await fetch(blobUrl);
+    const resp = await fetch(studentAudioURL);
     const arr = await resp.arrayBuffer();
     const ctx = getAudioCtx();
     lastAudioBuffer = await ctx.decodeAudioData(arr);
@@ -1107,25 +1140,50 @@ async function decodeRecording(blobUrl){
     return false;
   }
 }
+function fallbackPlayRecording(){
+  ensureDecodedRecording().then(ok=>{
+    if(!ok){
+      alert(playbackErrorMessage());
+      return;
+    }
+    const ctx = getAudioCtx();
+    const src = ctx.createBufferSource();
+    src.buffer = lastAudioBuffer;
+    // Moderater Gain als Absicherung fuer Geraete, auf denen der Web-Audio-
+    // Pfad leiser klingt (z.B. iPad). Kompressor VOR dem Gain, damit lautere
+    // Stellen nicht hart uebersteuern/verzerren.
+    const compressor = ctx.createDynamicsCompressor();
+    const gain = ctx.createGain();
+    gain.gain.value = 2;
+    src.connect(compressor);
+    compressor.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0);
+  });
+}
 function playRecording(){
-  if(!lastAudioBuffer){
+  if(!studentAudioURL){
     alert(playbackErrorMessage());
     return;
   }
-  const ctx = getAudioCtx();
-  const src = ctx.createBufferSource();
-  src.buffer = lastAudioBuffer;
-  // Lautstaerke-Verstaerkung: auf manchen Geraeten (z.B. iPad) kommt die
-  // eigene Aufnahme ueber diesen Web-Audio-Wiedergabepfad deutlich leiser
-  // heraus als die Computerstimme. Kompressor VOR dem staerkeren Gain,
-  // damit lautere Stellen nicht hart uebersteuern/verzerren.
-  const compressor = ctx.createDynamicsCompressor();
-  const gain = ctx.createGain();
-  gain.gain.value = 6;
-  src.connect(compressor);
-  compressor.connect(gain);
-  gain.connect(ctx.destination);
-  src.start(0);
+  let done = false;
+  const cleanup = ()=>{
+    if(done) return;
+    done = true;
+    playbackAudio.removeEventListener('error', onErr);
+    playbackAudio.removeEventListener('playing', onPlaying);
+    playbackAudio.removeEventListener('ended', cleanup);
+  };
+  const onPlaying = ()=>cleanup();
+  const onErr = ()=>{ cleanup(); fallbackPlayRecording(); };
+  playbackAudio.addEventListener('error', onErr);
+  playbackAudio.addEventListener('playing', onPlaying);
+  playbackAudio.addEventListener('ended', cleanup);
+  playbackAudio.src = studentAudioURL;
+  const p = playbackAudio.play();
+  if(p && p.catch){
+    p.catch(()=>{ cleanup(); fallbackPlayRecording(); });
+  }
 }
 
 function stopRecording(){
@@ -1209,7 +1267,7 @@ async function beginRecording(){
       lastRecInfo = usedType+', '+blob.size+' Bytes';
       if(studentAudioURL) URL.revokeObjectURL(studentAudioURL);
       studentAudioURL = URL.createObjectURL(blob);
-      await decodeRecording(studentAudioURL);
+      lastAudioBuffer = null;   // spaetere Fallback-Decode (Web-Audio-Pfad) neu ausfuehren lassen
       if(pendingAutoPlay){
         pendingAutoPlay = false;
         playRecording();
@@ -1359,6 +1417,7 @@ function renderEndMenu(buttons){
   });
 }
 function showEndScreen(){
+  doneRail.style.display='none';
   document.getElementById('endMenu').style.display='flex';
   document.getElementById('endClap').style.display='';
   document.getElementById('endTitle').textContent = 'Gut gemacht!';
