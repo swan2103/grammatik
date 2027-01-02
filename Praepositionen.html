@@ -27,12 +27,12 @@
   }
   #app{position:relative;width:100%;height:100%;}
 
-  #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:10px 10px 6px;overflow:hidden;}
-  #topBar{display:flex;justify-content:space-between;align-items:flex-start;width:100%;max-width:760px;min-height:24px;}
-  #hintText{font-size:15px;color:#777;max-width:460px;}
+  #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:4px 10px max(20px, env(safe-area-inset-bottom));overflow:hidden;}
+  /* Hinweis-Text steht in der Seitenleiste rechts neben dem Bild, maximal 3 Zeilen; die Präpositionen/Farbkleckse stehen darunter. */
+  #hintText{font-size:12px;color:#777;max-width:100%;text-align:center;line-height:1.3;flex:0 0 auto;padding:0 2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   /* Bild links, Seitenleiste rechts (Groessen setzt layoutMain() im Script) */
-  #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:0 56px;}
-  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
+  #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:0;padding:0 56px;}
+  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
   #palette{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--stage-w)*0.04);width:100%;}
   .colorBlob{width:calc(var(--stage-w)*0.18);height:calc(var(--stage-w)*0.18);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
   .colorBlob[data-color="purple"]{--ring:rgba(138,79,168,.55);}
@@ -47,7 +47,6 @@
   .prapBubble.matched{visibility:hidden;}
 
   #versionTag{position:absolute;top:2px;left:4px;font-size:11px;color:#bbb;z-index:6;}
-  #progressCounter{position:absolute;left:10px;top:10px;z-index:5;font-size:13px;color:#777;background:#fff;padding:3px 9px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.15);}
   #doneRail{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:5;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:none;cursor:grab;padding:2px;}
   .doneIcon{flex:0 0 auto;width:46px;height:32px;border-radius:6px;overflow:hidden;filter:grayscale(1) brightness(1.15);opacity:.75;cursor:pointer;border:2px solid #bbb;}
   .doneIcon img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none;}
@@ -78,11 +77,11 @@
   .tile.tile-verb{border-color:#999;}
   .tile.tile-akk{border-color:var(--yellow);}
   .tile.dragging{opacity:.5;}
-  .tile.hidden{display:none;}
+  .tile.hidden{visibility:hidden;}
 
-  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
-  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);}
-  .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
+  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:center;justify-content:flex-end;margin-top:0px;margin-bottom:10px;gap:12px;align-self:flex-start;min-height:calc(var(--stage-w)*0.0906);}
+  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);pointer-events:none;}
+  .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   .speakerBtn{border:3px solid var(--green);}
   .iconBtn.micBtn{border:3px solid #d9534f;}
   .iconBtn.micBtn.recording{background:#d9534f;color:#fff;animation:pulse 1s infinite;}
@@ -115,7 +114,7 @@
 <div id="printSheet"></div>
 <div id="rotateWrapper">
 <div id="app">
-  <div id="versionTag">v7.5.6</div>
+  <div id="versionTag">v7.5.7</div>
 
   <div id="endScreen">
     <h1 id="endTitle">Gut gemacht!</h1>
@@ -124,11 +123,7 @@
   </div>
 
   <div id="roundScreen">
-    <div id="progressCounter"></div>
     <div id="doneRail"></div>
-    <div id="topBar">
-      <div id="hintText">Ziehe die passende Präposition auf den markierten Ausdruck.</div>
-    </div>
     <div id="mainRow">
     <div id="stageWrap">
       <img id="stageImg" src="" alt="Comic">
@@ -143,6 +138,7 @@
     </div>
     <!-- Seitenleiste rechts neben dem Bild: zuerst die Präpositionen, nach dem Ablegen die Farbkleckse. Höhe = Bildhöhe, Breite wird in layoutMain() aus dem restlichen Platz berechnet. -->
     <div id="sidePanel">
+      <div id="hintText">Ziehe die passende Präposition auf den markierten Ausdruck.</div>
       <div id="prapChoices"></div>
       <div id="palette"></div>
     </div>
@@ -249,7 +245,6 @@ const doneRail = document.getElementById('doneRail');
     if(moved>=6){ e.stopPropagation(); e.preventDefault(); }
   }, true);
 })();
-const progressCounter = document.getElementById('progressCounter');
 
 let current = null;
 let placedPrap = false, placedColor = false;
@@ -353,8 +348,10 @@ function fitSidePanel(){
   const vc = document.getElementById('prapChoices');
   if(!vc || vc.style.display==='none' || !vc.children.length) return;
   const kids = [...vc.children];
+  const hintEl = document.getElementById('hintText');
+  const hintH = hintEl ? hintEl.offsetHeight + 6 : 0;
   const availW = sidePanelEl.clientWidth - 12;
-  const availH = sidePanelEl.clientHeight - 12;
+  const availH = sidePanelEl.clientHeight - 12 - hintH;
   if(!(availW>0) || !(availH>0)) return;
   let k = 1;
   for(let i=0;i<4;i++){
@@ -1010,8 +1007,6 @@ let controlsTimer = null;
 
 function renderDoneRail(){
   doneRail.innerHTML='';
-  const idx = sequence.findIndex(v=>v.nr===current.nr);
-  progressCounter.textContent = (idx+1) + ' / ' + sequence.length;
   [...completedNrs].sort((a,b)=>a-b).forEach(nr=>{
     const item = DATA_ENTRIES.find(x=>x.nr===nr);
     const div = document.createElement('div');

@@ -37,8 +37,8 @@
   #endScreen h1{font-size:clamp(28px,5vw,44px);color:#4a4a4a;text-align:center;margin:6px 0 0;}
   #endClap{font-size:clamp(36px,6vw,54px);text-align:center;margin:0 0 10px;cursor:pointer;}
   #endScreen p{font-size:18px;color:#777;}
-  #endMenu{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;max-width:min(94vw,700px);}
-  .endBtn{font-size:17px;padding:12px 20px;border-radius:14px;border:3px solid var(--green);background:#fff;color:#2a2a2a;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .12s;}
+  #endMenu{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;max-width:min(94vw,760px);}
+  .endBtn{font-size:15px;padding:10px 16px;border-radius:12px;border:3px solid var(--green);background:#fff;color:#2a2a2a;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .12s;}
   .endBtn:hover{transform:scale(1.03);}
   .endBtn:active{transform:scale(.97);}
 
@@ -54,8 +54,9 @@
 
   /* ---------- ROUND SCREEN ---------- */
   #roundScreen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:10px 10px 6px;overflow:hidden;}
-  #topBar{display:flex;justify-content:space-between;align-items:flex-start;width:100%;max-width:760px;min-height:24px;}
-  #hintText{font-size:15px;color:#777;max-width:460px;}
+  /* Hinweis-Text steht in der Seitenleiste rechts neben dem Bild,
+     maximal 2 Zeilen; die Verben/Farbkleckse stehen darunter. */
+  #hintText{font-size:12px;color:#777;max-width:100%;text-align:center;line-height:1.3;flex:0 0 auto;padding:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   #palette{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--stage-w)*0.04);width:100%;}
   .colorBlob{width:calc(var(--stage-w)*0.18);height:calc(var(--stage-w)*0.18);border-radius:50%;cursor:grab;box-shadow:0 2px 4px rgba(0,0,0,.3);border:2px solid rgba(0,0,0,.15);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;}
   .colorBlob[data-color="purple"]{--ring:rgba(138,79,168,.55);}
@@ -73,7 +74,7 @@
 
   /* Bild links, Seitenleiste rechts (Groessen setzt layoutMain() im Script) */
   #mainRow{display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;justify-content:center;gap:12px;margin-top:8px;padding:0 56px;}
-  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
+  #sidePanel{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:190px;padding:6px;background:rgba(255,255,255,.55);border-radius:14px;}
   #verbChoices{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:calc(6px*var(--verb-k,1));width:100%;}
   .verbBubble{background:#fff;border:3px solid #999;border-radius:40px;padding:calc(4px*var(--verb-k,1)) calc(14px*var(--verb-k,1));font-size:calc(20px*var(--verb-k,1));cursor:grab;box-shadow:0 3px 0 rgba(0,0,0,.15);user-select:none;touch-action:none;transition:transform .15s;white-space:nowrap;flex-shrink:0;}
   .verbBubble.dragging{opacity:.4;}
@@ -107,8 +108,8 @@
   .tile.dragging{opacity:.5;}
   .tile.hidden{display:none;}
 
-  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);}
-  .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;}
+  #voiceRow{display:none;align-items:center;justify-content:center;gap:14px;width:100%;max-width:400px;position:absolute;left:50%;top:0;transform:translateX(-50%);pointer-events:none;}
+  .iconBtn{width:calc(var(--stage-w)*0.0906);height:calc(var(--stage-w)*0.0906);border-radius:50%;border:none;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);font-size:calc(var(--stage-w)*0.0406);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .12s;pointer-events:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   .iconBtn:hover{transform:scale(1.08);}
   .iconBtn:active{transform:scale(.92);}
   .iconBtn.speakerBtn{border:3px solid var(--green);}
@@ -118,9 +119,9 @@
   .iconBtn.playbackBtn.ready{opacity:1;pointer-events:auto;border-color:var(--yellow);}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,83,79,.5);}50%{box-shadow:0 0 0 8px rgba(217,83,79,0);}}
 
-  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:flex-start;justify-content:flex-end;margin-top:0px;gap:12px;align-self:flex-start;}
+  #bottomBar{position:relative;width:var(--stage-w);display:flex;align-items:center;justify-content:flex-end;margin-top:0px;margin-bottom:10px;gap:12px;align-self:flex-start;min-height:calc(var(--stage-w)*0.0906);}
   #bottomRight{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;}
-  #nextBtn{display:inline-flex;visibility:hidden;align-items:center;gap:8px;font-size:calc(var(--stage-w)*0.0281);padding:calc(var(--stage-w)*0.0156) calc(var(--stage-w)*0.0344);border-radius:30px;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);}
+  #nextBtn{display:inline-flex;visibility:hidden;align-items:center;gap:8px;font-size:calc(var(--stage-w)*0.0281);padding:calc(var(--stage-w)*0.0156) calc(var(--stage-w)*0.0344);border-radius:30px;border:none;background:var(--green);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
   #nextBtn:hover{filter:brightness(1.08);}
 
   .ghost{position:fixed;pointer-events:none;z-index:999;transform:translate(-50%,-50%);}
@@ -149,9 +150,6 @@
   <div id="printSheet"></div>
 
   <div id="roundScreen">
-    <div id="topBar">
-      <div id="hintText">Ziehe das passende Verb auf das Bild.</div>
-    </div>
     <div id="mainRow">
     <div id="stageWrap">
       <img id="stageImg" src="" alt="Comic">
@@ -175,6 +173,7 @@
          des Verbs die Farbkleckse. Hoehe = Bildhoehe, Breite wird in
          layoutMain() aus dem restlichen Platz berechnet. -->
     <div id="sidePanel">
+      <div id="hintText">Ziehe das passende Verb auf das Bild.</div>
       <div id="verbChoices"></div>
       <div id="palette"></div>
     </div>
@@ -331,8 +330,10 @@ function fitSidePanel(){
   const vc = document.getElementById('verbChoices');
   if(!vc || vc.style.display==='none' || !vc.children.length) return;
   const kids = [...vc.children];
+  const hintEl = document.getElementById('hintText');
+  const hintH = hintEl ? hintEl.offsetHeight + 6 : 0;
   const availW = sidePanelEl.clientWidth - 12;
-  const availH = sidePanelEl.clientHeight - 12;
+  const availH = sidePanelEl.clientHeight - 12 - hintH;
   if(!(availW>0) || !(availH>0)) return;
   let k = 1;
   for(let i=0;i<4;i++){
@@ -483,7 +484,7 @@ let placedSubj=false, placedAkk=false;
 let verbMatched=false;
 let currentSentence='';
 let studentAudioURL=null;
-let mediaRecorder=null, audioChunks=[], isRecording=false;
+let mediaRecorder=null, isRecording=false;
 
 function startImageRound(v){
   stopRecording();
@@ -607,7 +608,7 @@ verbLabel.addEventListener('click', ()=>{
 });
 
 function startColoringPhase(){
-  hintText.textContent='Ziehe die passende Farbe auf die richtige Figur im Bild.';
+  hintText.textContent='Ziehe die passende Farbe auf die richtige Figur.';
   buildPalette();
 }
 
@@ -997,7 +998,7 @@ function checkColoringDone(){
 }
 
 function buildSentencePhase(){
-  hintText.textContent='Ziehe die Satzteile an die richtige Stelle.';
+  hintText.textContent='Ziehe die Satzteile auf die richtige Stelle.';
   slotsEl.innerHTML='';
   tilesEl.innerHTML='';
   const parts = [{type:'nom', text:current.subj}, {type:'verb', text:current.verb}];
@@ -1196,17 +1197,16 @@ function stopRecording(){
 
 let cachedMicStream = null;
 let lastTrackInfo = '';
-// Wartet, bis eine (von iOS/Safari) stummgeschaltete Mikrofon-Spur wieder
-// "unmuted" ist - maximal ms Millisekunden.
-function waitUnmuted(track, ms){
-  return new Promise(resolve=>{
-    if(!track.muted){ resolve(true); return; }
-    let done = false;
-    const finish = (v)=>{ if(done) return; done = true; clearTimeout(tm); try{ track.removeEventListener('unmute', onU); }catch(e){} resolve(v); };
-    const onU = ()=>finish(true);
-    track.addEventListener('unmute', onU);
-    const tm = setTimeout(()=>finish(!track.muted), ms);
-  });
+// Wartet, bis eine Mikrofon-Spur wirklich "live" und unmuted ist - maximal
+// ms Millisekunden. Polling statt "unmute"-Event: iOS/Safari feuert das
+// Ereignis zuverlaessig nicht und die Spur bleibt kurz nach dem Start stumm.
+async function waitForLiveTrack(track, ms){
+  const start = Date.now();
+  while(Date.now() - start < ms){
+    if(track && track.readyState==='live' && !track.muted) return true;
+    await new Promise(r=>setTimeout(r, 50));
+  }
+  return !!(track && track.readyState==='live' && !track.muted);
 }
 // patient=false (beim Spielstart): nicht auf ein Entstummen warten.
 async function getMicStream(patient=true){
@@ -1214,8 +1214,8 @@ async function getMicStream(patient=true){
     const t = cachedMicStream.getAudioTracks()[0];
     if(t && t.readyState==='live'){
       if(!t.muted || !patient) return cachedMicStream;
-      // stumm (z.B. nach einer Sprachausgabe): nur ganz kurz auf Wiedereinschalten warten
-      if(await waitUnmuted(t, 200)) return cachedMicStream;
+      // stumm (z.B. nach einer Sprachausgabe): ganz kurz auf Wiedereinschalten warten
+      if(await waitForLiveTrack(t, 250)) return cachedMicStream;
     }
     // Spur beendet oder stumm: alte Verbindung freigeben und neu anfordern
     try{ cachedMicStream.getTracks().forEach(x=>x.stop()); }catch(e){}
@@ -1224,7 +1224,9 @@ async function getMicStream(patient=true){
   cachedMicStream = await navigator.mediaDevices.getUserMedia({audio:true});
   if(patient){
     const t2 = cachedMicStream.getAudioTracks()[0];
-    if(t2 && t2.muted) await waitUnmuted(t2, 300);
+    // Erste Aufzeichnung nach dem Seitenstart: Spur muss wirklich live und
+    // unmuted sein, sonst nimmt iOS/Safari eine leere 0-Byte-Datei auf.
+    if(t2) await waitForLiveTrack(t2, 1500);
   }
   return cachedMicStream;
 }
@@ -1250,20 +1252,31 @@ async function beginRecording(){
     // Laeuft noch eine Sprachausgabe, wird sie sofort gestoppt: iOS schaltet sonst
     // das Mikrofon stumm, und die Aufnahme bleibt leer.
     try{ if(typeof speechQueue!=='undefined'){ speechQueue = []; speaking = false; } speechSynthesis.cancel(); }catch(e){}
+    // Kleine Pause nach dem Stopp, damit iOS die Audio-Sitzung wieder freigeben
+    // kann - sonst bleibt das Mikrofon stumm und die Aufnahme bleibt leer.
+    try{ await new Promise(r=>setTimeout(r, 150)); }catch(e){}
     const stream = await getMicStream();
     const micTrack = stream.getAudioTracks()[0];
     lastTrackInfo = micTrack ? ('muted='+micTrack.muted+', '+micTrack.readyState) : 'keine Spur';
-    if(micTrack && micTrack.muted){
-      alert('Das Mikrofon ist gerade stummgeschaltet. Tippe oben in der Safari-Adressleiste auf das durchgestrichene Mikrofon-Symbol, um es wieder einzuschalten, und tippe dann noch einmal auf das Mikrofon.');
-      return;
+    // Spur muss wirklich live und unmuted sein, sonst nimmt iOS/Safari eine
+    // leere 0-Byte-Datei auf (vor allem beim ersten Bild beim Seitenstart).
+    if(micTrack){
+      await waitForLiveTrack(micTrack, 1500);
+      lastTrackInfo = 'muted='+micTrack.muted+', '+micTrack.readyState;
+      if(micTrack.muted || micTrack.readyState !== 'live'){
+        alert('Das Mikrofon ist gerade stummgeschaltet. Tippe oben in der Safari-Adressleiste auf das durchgestrichene Mikrofon-Symbol, um es wieder einzuschalten, und tippe dann noch einmal auf das Mikrofon.');
+        return;
+      }
     }
-    audioChunks=[];
+    // Lokale Chunks-Liste pro Aufnahme - verhindert Race-Bedingung, falls die
+    // Aufnahme vor dem Abschluss des vorherigen onstop gestartet wird.
+    const chunks = [];
     const mimeType = pickMimeType();
     mediaRecorder = mimeType ? new MediaRecorder(stream,{mimeType}) : new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = e=>{ if(e.data && e.data.size>0) audioChunks.push(e.data); };
+    mediaRecorder.ondataavailable = e=>{ if(e.data && e.data.size>0) chunks.push(e.data); };
     mediaRecorder.onstop = async ()=>{
       const usedType = mediaRecorder.mimeType || mimeType || 'audio/webm';
-      const blob = new Blob(audioChunks, {type:usedType});
+      const blob = new Blob(chunks, {type:usedType});
       lastRecInfo = usedType+', '+blob.size+' Bytes';
       if(studentAudioURL) URL.revokeObjectURL(studentAudioURL);
       studentAudioURL = URL.createObjectURL(blob);
